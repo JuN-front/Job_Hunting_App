@@ -18,7 +18,7 @@ async function callGemini(systemPrompt: string, messages: { role: string; conten
   const lastMessage = messages[messages.length - 1].content;
 
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -33,6 +33,13 @@ async function callGemini(systemPrompt: string, messages: { role: string; conten
     }
   );
   const data = await res.json();
+  if (!res.ok) {
+    console.error("Gemini API request failed", {
+      status: res.status,
+      error: data.error?.message ?? "Unknown Gemini API error",
+    });
+    throw new Error(`Gemini API request failed with status ${res.status}`);
+  }
   return data.candidates?.[0]?.content?.parts?.[0]?.text ?? "回答を取得できませんでした。";
 }
 
