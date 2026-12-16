@@ -41,6 +41,13 @@ export default function AiChat({ companyId, companyName }: Props) {
         body: JSON.stringify({ companyId, messages: newMessages }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        setMessages(prev => [...prev, {
+          role: "assistant",
+          content: data.error ?? "AI APIの呼び出しに失敗しました。",
+        }]);
+        return;
+      }
       setMessages(prev => [...prev, { role: "assistant", content: data.reply ?? "エラーが発生しました。" }]);
     } catch {
       setMessages(prev => [...prev, { role: "assistant", content: "通信エラーが発生しました。" }]);

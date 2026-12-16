@@ -40,14 +40,31 @@ async function callGemini(systemPrompt: string, messages: { role: string; conten
     });
     throw new Error(`Gemini API request failed with status ${res.status}`);
   }
-  const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  const parts = data.candidates?.[0]?.content?.parts;
+  const reply = Array.isArray(parts)
+    ? parts
+        .filter(
+          (part: { text?: unknown; thought?: boolean }) =>
+            typeof part.text === "string" && part.thought !== true
+        )
+        .map((part: { text: string }) => part.text)
+        .join("")
+        .trim()
+    : "";
   if (!reply) {
     console.error("Gemini returned no text", {
       blockReason: data.promptFeedback?.blockReason,
       finishReason: data.candidates?.[0]?.finishReason,
+      candidateCount: data.candidates?.length ?? 0,
+      partKeys: Array.isArray(parts)
+        ? parts.map((part: unknown) =>
+            part && typeof part === "object" ? Object.keys(part) : []
+          )
+        : [],
     });
+    throw new Error("Gemini returned no visible text");
   }
-  return reply ?? "回答を取得できませんでした。";
+  return reply;
 }
 
 async function callClaude(systemPrompt: string, messages: { role: string; content: string }[]) {
@@ -138,6 +155,9 @@ ${context}`;
     return NextResponse.json({ reply });
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ error: "AI APIの呼び出しに失敗しました" }, { status: 500 });
+    return NextResponse.json(
+      { error: "AIの回答を取得できませんでした。VercelのFunction Logsを確認してください。" },
+      { status: 502 }
+    );
   }
 }
