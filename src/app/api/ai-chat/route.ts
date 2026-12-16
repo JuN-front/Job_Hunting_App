@@ -28,7 +28,7 @@ async function callGemini(systemPrompt: string, messages: { role: string; conten
           ...history,
           { role: "user", parts: [{ text: lastMessage }] },
         ],
-        generationConfig: { maxOutputTokens: 1024 },
+        generationConfig: { maxOutputTokens: 8192 },
       }),
     }
   );
