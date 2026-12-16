@@ -40,7 +40,14 @@ async function callGemini(systemPrompt: string, messages: { role: string; conten
     });
     throw new Error(`Gemini API request failed with status ${res.status}`);
   }
-  return data.candidates?.[0]?.content?.parts?.[0]?.text ?? "回答を取得できませんでした。";
+  const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!reply) {
+    console.error("Gemini returned no text", {
+      blockReason: data.promptFeedback?.blockReason,
+      finishReason: data.candidates?.[0]?.finishReason,
+    });
+  }
+  return reply ?? "回答を取得できませんでした。";
 }
 
 async function callClaude(systemPrompt: string, messages: { role: string; content: string }[]) {
