@@ -75,6 +75,8 @@ export async function POST(req: NextRequest) {
   const userId = session.user.id;
 
   const { companyId, messages } = await req.json();
+  const conversationMessages =
+    messages[0]?.role === "assistant" ? messages.slice(1) : messages;
 
   // 企業データを取得
   const company = await db.query.companies.findFirst({
@@ -129,9 +131,9 @@ ${context}`;
   try {
     let reply: string;
     if (AI_PROVIDER === "gemini") {
-      reply = await callGemini(systemPrompt, messages);
+      reply = await callGemini(systemPrompt, conversationMessages);
     } else {
-      reply = await callClaude(systemPrompt, messages);
+      reply = await callClaude(systemPrompt, conversationMessages);
     }
     return NextResponse.json({ reply });
   } catch (err) {
